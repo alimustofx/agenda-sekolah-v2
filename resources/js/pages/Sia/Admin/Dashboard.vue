@@ -33,7 +33,7 @@ defineProps({ todayLabel: String, todayAgenda: Object, items: Array, overview: O
                     <p v-if="todayAgenda.status === 'draft'" class="alert alert--warn" style="margin-top: 12px">Agenda hari ini masih berstatus draft, sehingga belum tampil di website dan TV.</p>
                     <div style="margin-top: 12px">
                         <div v-for="i in items" :key="i.id" class="timeline-row">
-                            <time>{{ i.time_label }}</time>
+                            <time>{{ i.time_label || '—' }}</time>
                             <span>{{ i.title }}</span>
                             <Badge v-if="i.ongoing" variant="info">Berlangsung</Badge>
                         </div>

@@ -30,7 +30,7 @@ class AgendaRequest extends FormRequest
             'items.*.id' => ['nullable', 'integer'],
             'items.*.title' => ['required', 'string', 'max:200'],
             'items.*.category_id' => ['nullable', 'exists:agenda_categories,id'],
-            'items.*.start_time' => $time,
+            'items.*.start_time' => array_merge(['required_without_all:items.*.end_time,items.*.time_description'], $time),
             'items.*.end_time' => $time,
             'items.*.time_description' => ['nullable', 'string', 'max:120'],
             'items.*.location' => ['nullable', 'string', 'max:200'],
@@ -45,6 +45,13 @@ class AgendaRequest extends FormRequest
             'items.*.schedules.*.start_time' => $time,
             'items.*.schedules.*.end_time' => $time,
             'items.*.schedules.*.time_description' => ['nullable', 'string', 'max:120'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'items.*.start_time.required_without_all' => 'Isi waktu mulai untuk setiap kegiatan (atau waktu selesai / keterangan waktu).',
         ];
     }
 

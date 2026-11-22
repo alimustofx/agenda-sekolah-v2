@@ -30,24 +30,28 @@ class AgendaItem extends Model
         $s = $dot($start);
         $e = $dot($end);
 
-        if (! $s) {
-            return $desc ?: 'Sepanjang hari';
+        if ($s) {
+            if ($e) {
+                return $s . ' – ' . $e . ($desc ? ' (' . $desc . ')' : '');
+            }
+
+            return $desc ? $s . ' – ' . $desc : $s; // tanpa jam selesai & tanpa keterangan: jam mulai saja
         }
         if ($e) {
-            return $s . ' – ' . $e . ($desc ? ' (' . $desc . ')' : '');
+            return 's/d ' . $e . ($desc ? ' (' . $desc . ')' : '');
         }
 
-        return $s . ' – ' . ($desc ?: 'Selesai');
+        return $desc ?: ''; // tidak ada waktu sama sekali: kosong, tidak ada kalimat bawaan
     }
 
     public function timeLabel(): string
     {
-        $label = self::formatTime($this->start_time, $this->end_time, $this->time_description);
+        $parts = [self::formatTime($this->start_time, $this->end_time, $this->time_description)];
         foreach ($this->schedules as $schedule) {
-            $label .= ', ' . self::formatTime($schedule->start_time, $schedule->end_time, $schedule->time_description);
+            $parts[] = self::formatTime($schedule->start_time, $schedule->end_time, $schedule->time_description);
         }
 
-        return $label;
+        return implode(', ', array_filter($parts));
     }
 
     public function toPublic(): array

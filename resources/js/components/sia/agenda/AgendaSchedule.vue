@@ -8,7 +8,7 @@ defineProps({ items: { type: Array, default: () => [] }, detailed: Boolean })
 <template>
     <ol class="schedule">
         <li v-for="item in items" :key="item.id" class="schedule__item">
-            <div class="schedule__time">{{ item.time_label }}</div>
+            <div class="schedule__time">{{ item.time_label || '—' }}</div>
             <div>
                 <h3 class="schedule__title">{{ item.title }}</h3>
                 <div class="schedule__meta">

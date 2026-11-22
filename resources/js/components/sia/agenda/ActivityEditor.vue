@@ -61,7 +61,7 @@ function removeSchedule(i) {
             <span class="activity__no">{{ String(index + 1).padStart(2, '0') }}</span>
             <button type="button" class="activity__title" :aria-expanded="open" @click="open = !open">{{ item.title || 'Kegiatan tanpa judul' }}</button>
             <ParsingFieldStatus v-if="worst" :state="rank[worst]" />
-            <span class="activity__time">{{ timeLabel(item) }}</span>
+            <span class="activity__time">{{ timeLabel(item) || 'Waktu belum diisi' }}</span>
             <Button variant="ghost" size="sm" class="btn--icon" aria-label="Naikkan" :disabled="index === 0" @click="emit('move', -1)"><ArrowUp :size="16" /></Button>
             <Button variant="ghost" size="sm" class="btn--icon" aria-label="Turunkan" :disabled="index === total - 1" @click="emit('move', 1)"><ArrowDown :size="16" /></Button>
             <Button variant="ghost" size="sm" class="btn--icon" aria-label="Duplikat kegiatan" @click="emit('duplicate')"><Copy :size="16" /></Button>
@@ -78,7 +78,7 @@ function removeSchedule(i) {
             <div class="grid-3">
                 <Input :model-value="item.start_time" type="time" label="Waktu mulai" :error="err('start_time')" :status="st('time')?.state" :message="st('time')?.message" @update:model-value="set('start_time', $event)" />
                 <Input :model-value="item.end_time" type="time" label="Waktu selesai" :error="err('end_time')" :status="st('end_time')?.state" :message="st('end_time')?.message" @update:model-value="set('end_time', $event)" />
-                <Input :model-value="item.time_description" label="Keterangan waktu" placeholder="Contoh: Selesai" :error="err('time_description')" @update:model-value="set('time_description', $event)" />
+                <Input :model-value="item.time_description" label="Keterangan waktu (opsional)" placeholder="Biarkan kosong" hint="Kosongkan agar yang tampil adalah jam yang diisi. Isi hanya bila perlu, misalnya “Selesai” saat jam selesai tidak pasti." :error="err('time_description')" @update:model-value="set('time_description', $event)" />
             </div>
 
             <fieldset v-if="item.schedules?.length" class="stack stack--sm">

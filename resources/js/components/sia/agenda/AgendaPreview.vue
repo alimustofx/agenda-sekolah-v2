@@ -13,7 +13,7 @@ const items = computed(() => (props.agenda.items || []).filter((i) => i.title))
         <p v-if="agenda.uniform_information" class="small" style="margin-top: 8px"><b>Pakaian dinas:</b> {{ agenda.uniform_information }}</p>
         <ol v-if="items.length">
             <li v-for="(i, n) in items" :key="i._key || n">
-                <time>{{ timeLabel(i) }}</time>
+                <time>{{ timeLabel(i) || '—' }}</time>
                 <div>
                     <strong style="color: var(--sia-stone-900)">{{ i.title }}</strong>
                     <div v-if="i.location" class="muted small">{{ i.location }}</div>

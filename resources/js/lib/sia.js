@@ -28,9 +28,10 @@ export const dot = (hm) => (hm ? hm.slice(0, 5).replace(':', '.') : '')
 export function timeLabel(item) {
     const s = dot(item.start_time)
     const e = dot(item.end_time)
-    if (!s) return item.time_description || 'Sepanjang hari'
-    if (e) return `${s} – ${e}${item.time_description ? ` (${item.time_description})` : ''}`
-    return `${s} – ${item.time_description || 'Selesai'}`
+    const d = item.time_description
+    if (s) return e ? `${s} – ${e}${d ? ` (${d})` : ''}` : d ? `${s} – ${d}` : s
+    if (e) return `s/d ${e}${d ? ` (${d})` : ''}`
+    return d || ''
 }
 
 export function emptyItem() {

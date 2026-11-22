@@ -23,6 +23,12 @@ class WhatsAppAgendaParser
 
     private const TIME_RE = '/(?<pre>\b(?:pkl|pukul|jam|waktu)\b\.?\s*:?\s*)?(?<![\d.:])(?<h1>\d{1,2})\s*[.:]\s*(?<m1>\d{2})(?!\d|\.\d)(?:\s*(?:wib|wita|wit)\b)?(?:\s*(?:-|–|—|s\/d|s\.d\.?|sd|sampai|hingga)\s*(?:(?<h2>\d{1,2})\s*[.:]\s*(?<m2>\d{2})(?!\d|\.\d)|(?<open>selesai|slsai|dst|seterusnya))\s*(?:wib|wita|wit)?|\s+(?<open2>selesai|dst))?/iu';
 
+    private const TIME_ANY = '/(?<![\d.:])\d{1,2}\s*[.:]\s*\d{2}(?!\d|\.\d)/u';
+
+    private const TIME_LED = '/^\s*(?:[-•*▪]\s*)?(?:(?:pkl|pukul|jam|waktu)\b\.?\s*:?\s*)?\d{1,2}\s*[.:]\s*\d{2}(?!\d|\.\d)/iu';
+
+    private const HEADERISH = '/^(agenda|jadwal|giat|kegiatan|pakaian|seragam|assalam|selamat|salam|yth|kepada|hari\b|senin|selasa|rabu|kamis|jum|sabtu|minggu)|\b(januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|nop|okt|des|agu|jan|feb|mar|apr|jun|jul|sep)\b\s+\d{4}/iu';
+
     private const LABELS = [
         'location' => ['lokasi', 'tempat', 'ruang', 'ruangan', 'venue', 'lok'],
         'responsible' => [
@@ -98,19 +104,9 @@ class WhatsAppAgendaParser
             }
         }
 
-        // 2. Awal tiap kegiatan bernomor (nomor harus berurutan agar sub-daftar tidak ikut terhitung).
-        $starts = [];
-        $last = 0;
-        for ($i = 0; $i < $n; $i++) {
-            if ($skip[$i] || ! ($m = $this->itemStart($lines[$i]))) {
-                continue;
-            }
-            $num = (int) $m[1];
-            if (($last === 0 && $num <= 2) || ($last > 0 && $num > $last && $num <= $last + 3)) {
-                $starts[] = $i;
-                $last = $num;
-            }
-        }
+        // 2. Awal tiap kegiatan. Beberapa strategi dicoba (bernomor, paragraf, baris berjam) dan dipilih yang
+        // mencakup paling banyak baris berjam; kegiatan harus memuat jam agar daftar penerima/sub-daftar tidak ikut terhitung.
+        $starts = $this->chooseStarts($lines, $skip);
 
         $headerEnd = $starts ? $starts[0] : $n;
 
@@ -135,7 +131,8 @@ class WhatsAppAgendaParser
         if ($starts) {
             foreach ($starts as $k => $start) {
                 $end = ($starts[$k + 1] ?? $cutoff);
-                $first = $this->itemStart($lines[$start])[2];
+                $m = $this->itemStart($lines[$start]);
+                $first = $m ? $m[2] : preg_replace('/^\s*[-•*▪]\s*/u', '', $lines[$start]);
                 $block = array_merge([$first], array_slice($lines, $start + 1, $end - $start - 1));
                 $items[] = $this->parseItem($block);
             }
@@ -200,6 +197,136 @@ class WhatsAppAgendaParser
         $result['summary'] = self::summarize($result);
 
         return $result;
+    }
+
+
+    // ------------------------------------------------------------------ pemisahan kegiatan
+
+    private function hasTime(string $line): bool
+    {
+        return (bool) preg_match(self::TIME_ANY, $line);
+    }
+
+    private function chooseStarts(array $lines, array $skip): array
+    {
+        $n = count($lines);
+        $timeLines = 0;
+        for ($i = 0; $i < $n; $i++) {
+            if (! $skip[$i] && $this->hasTime($lines[$i])) {
+                $timeLines++;
+            }
+        }
+
+        $numbered = $this->startsNumbered($lines, $skip, $n);
+        if (count($numbered) >= 0.75 * $timeLines) {
+            return $numbered;
+        }
+
+        // Cakupan rendah: coba paragraf, lalu baris berjam. Seri dimenangkan strategi yang lebih dulu.
+        $best = $numbered;
+        foreach ([$this->startsParagraph($lines, $skip, $n), $this->startsTimeLed($lines, $skip, $n)] as $candidate) {
+            if (count($candidate) > count($best)) {
+                $best = $candidate;
+            }
+        }
+
+        return $best;
+    }
+
+    private function startsNumbered(array $lines, array $skip, int $n): array
+    {
+        $cand = [];
+        for ($i = 0; $i < $n; $i++) {
+            if (! $skip[$i] && ($this->itemStart($lines[$i]) || preg_match('/^\s*[-•*▪]\s+\S/u', $lines[$i]))) {
+                $cand[] = $i;
+            }
+        }
+        $out = [];
+        foreach ($cand as $k => $i) {
+            $next = $cand[$k + 1] ?? $n;
+            $seen = 0;
+            for ($j = $i; $j < $next; $j++) {
+                if (trim($lines[$j]) === '') {
+                    continue;
+                }
+                if (++$seen > 3) {
+                    break;
+                }
+                if ($this->hasTime($lines[$j])) {
+                    $out[] = $i;
+                    break;
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    private function startsParagraph(array $lines, array $skip, int $n): array
+    {
+        $out = [];
+        $i = 0;
+        while ($i < $n) {
+            if (trim($lines[$i]) === '' || $skip[$i]) {
+                $i++;
+                continue;
+            }
+            $j = $i;
+            $has = false;
+            while ($j < $n && trim($lines[$j]) !== '' && ! $skip[$j]) {
+                $has = $has || $this->hasTime($lines[$j]);
+                $j++;
+            }
+            if ($has) {
+                $out[] = $i;
+            }
+            $i = $j;
+        }
+
+        return $out;
+    }
+
+    private function startsTimeLed(array $lines, array $skip, int $n): array
+    {
+        $out = [];
+        $above = null; // orientasi: judul di atas baris jam? ditentukan oleh kegiatan berjam-saja yang pertama
+        for ($i = 0; $i < $n; $i++) {
+            if ($skip[$i] || ! preg_match(self::TIME_LED, $lines[$i])) {
+                continue;
+            }
+            if (! $this->timeOnly($lines[$i])) {
+                $out[] = $i;
+                continue;
+            }
+            if ($above === null) {
+                $above = $this->canPull($lines, $skip, $i) && $i >= 2 && (trim($lines[$i - 2]) === '' || $skip[$i - 2]);
+            }
+            $out[] = ($above && $this->canPull($lines, $skip, $i)) ? $i - 1 : $i;
+        }
+
+        return $out;
+    }
+
+    private function timeOnly(string $line): bool
+    {
+        $r = preg_replace(self::TIME_ANY, '', $line);
+        $r = preg_replace('/\b(pkl|pukul|jam|waktu|wib|wita|wit|s\/d|sd|sampai|hingga|selesai)\b/iu', '', (string) $r);
+
+        return preg_replace('/[\s:;,.\-–—()\[\]|\/]/u', '', (string) $r) === '';
+    }
+
+    private function canPull(array $lines, array $skip, int $i): bool
+    {
+        if ($i < 1 || $skip[$i - 1]) {
+            return false;
+        }
+        $above = trim($lines[$i - 1]);
+
+        return $above !== ''
+            && ! preg_match(self::TIME_LED, $lines[$i - 1])
+            && ! preg_match('/^[\p{L}\/. ]{2,28}?\s*:\s*\S/u', $above)
+            && ! $this->itemStart($lines[$i - 1])
+            && ! preg_match(self::HEADERISH, $above);
     }
 
     // ------------------------------------------------------------------ normalisasi

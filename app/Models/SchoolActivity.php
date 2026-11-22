@@ -52,7 +52,7 @@ class SchoolActivity extends Model
             $sameDay = $end->isSameDay($start);
             $label .= ' – ' . ($sameDay ? $end->format('H.i') . ' WIB' : SiaTime::shortDate($end) . ', ' . $end->format('H.i') . ' WIB');
         } else {
-            $label .= ' – ' . ($this->time_description ?: 'Selesai');
+            $label .= $this->time_description ? ' – ' . $this->time_description : '';
         }
 
         return $label;

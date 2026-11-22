@@ -11,7 +11,7 @@ const toMin = (hm) => (hm ? Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5))
 const timing = computed(() => {
     const s = toMin(props.item.start_time)
     const e = toMin(props.item.end_time)
-    if (s === null) return null
+    if (s === null) return e !== null && props.nowMinutes > e ? 'done' : null
     if (e !== null && props.nowMinutes > e) return 'done'
     if (props.nowMinutes >= s) return 'now'
     if (s - props.nowMinutes <= 30) return 'soon'
@@ -21,10 +21,18 @@ const timingLabel = { now: 'Sedang berlangsung', soon: 'Segera dimulai', done: '
 const priorityLabel = { important: 'Penting', urgent: 'Mendesak' }
 
 const start = computed(() => dot(props.item.start_time))
+// Isi blok jam = jam yang diisi admin. Tidak ada kalimat bawaan; tanpa waktu sama sekali tampil "—".
+const main = computed(() => {
+    const i = props.item
+    if (i.start_time) return { text: dot(i.start_time), big: true }
+    if (i.end_time) return { text: `s/d ${dot(i.end_time)}`, big: false }
+    if (i.time_description) return { text: i.time_description, big: false }
+    return { text: '—', big: true }
+})
 const sub = computed(() => {
     const i = props.item
     if (!i.start_time) return ''
-    if (i.end_time) return `s/d ${dot(i.end_time)}`
+    if (i.end_time) return timing.value === 'done' ? `Selesai ${dot(i.end_time)}` : `s/d ${dot(i.end_time)}`
     return i.time_description ? `s/d ${i.time_description}` : ''
 })
 
@@ -42,7 +50,7 @@ const facts = computed(() => {
 <template>
     <article class="tv-card" :class="{ 'tv-card--now': timing === 'now', 'tv-card--done': timing === 'done' }">
         <div class="tv-card__time">
-            <div class="tv-card__start" :class="{ 'tv-card__start--text': !start }">{{ start || item.time_label }}</div>
+            <div class="tv-card__start" :class="{ 'tv-card__start--text': !main.big }">{{ main.text }}</div>
             <div v-if="sub" class="tv-card__end">{{ sub }}</div>
             <div v-if="start" class="tv-card__zone">WIB</div>
             <div v-for="(t, i) in item.extra_times || []" :key="i" class="tv-card__extra">{{ t }}</div>

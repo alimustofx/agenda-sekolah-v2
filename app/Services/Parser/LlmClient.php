@@ -38,7 +38,7 @@ class LlmClient
         }
         $driver = $this->driver();
         $model = $this->model();
-        $http = Http::timeout(max(10, (int) config('sia.ai_parser.timeout', 90)))->connectTimeout(10)->acceptJson();
+        $http = Http::timeout(max(10, (int) config('sia.ai_parser.timeout', 90)))->connectTimeout(10)->withOptions(['force_ip_resolve' => 'v4'])->acceptJson();
 
         switch ($driver) {
             case 'anthropic':
