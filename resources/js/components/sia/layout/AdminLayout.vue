@@ -53,7 +53,8 @@ const groups = computed(() => {
     return g
 })
 
-const leaves = computed(() => groups.value.flatMap((g) => g.items.flatMap((i) => (i.children ? i.children.map((c) => ({ ...c, parent: i })) : [{ ...i, parent: null }]))))
+const extra = [{ href: '/admin/akun', label: 'Akun saya', parent: null }] // halaman di luar menu, tetap muncul di penunjuk lokasi
+const leaves = computed(() => [...groups.value.flatMap((g) => g.items.flatMap((i) => (i.children ? i.children.map((c) => ({ ...c, parent: i })) : [{ ...i, parent: null }]))), ...extra])
 // Item aktif = href terpanjang yang cocok dengan URL saat ini.
 const active = computed(() => {
     const path = page.url.split('?')[0].replace(/\/$/, '') || '/'
@@ -152,8 +153,8 @@ const logout = () => router.post('/logout')
                                 </div>
                             </div>
                             <div class="dropdown__sep" />
-                            <Link href="/settings/profile" class="dropdown__item"><UserRound :size="18" />Akun saya</Link>
-                            <Link href="/settings/password" class="dropdown__item"><KeyRound :size="18" />Ubah kata sandi</Link>
+                            <Link href="/admin/akun" class="dropdown__item"><UserRound :size="18" />Akun saya</Link>
+                            <Link href="/admin/akun#kata-sandi" class="dropdown__item"><KeyRound :size="18" />Ubah kata sandi</Link>
                             <a href="/" target="_blank" rel="noopener" class="dropdown__item"><ExternalLink :size="18" />Lihat website</a>
                             <div class="dropdown__sep" />
                             <button type="button" class="dropdown__item dropdown__item--danger" @click="logout"><LogOut :size="18" />Keluar</button>

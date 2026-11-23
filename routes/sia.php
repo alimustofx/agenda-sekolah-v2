@@ -82,6 +82,11 @@ Route::middleware(['auth', EnsureActiveAdmin::class, ShareSiaData::class, Securi
     Route::put('tv/running-text/{text}', [Admin\DisplaySettingController::class, 'updateText'])->name('tv.texts.update');
     Route::delete('tv/running-text/{text}', [Admin\DisplaySettingController::class, 'destroyText'])->name('tv.texts.destroy');
 
+    // Akun milik sendiri
+    Route::get('akun', [Admin\AccountController::class, 'index'])->name('account');
+    Route::put('akun/profil', [Admin\AccountController::class, 'updateProfile'])->name('account.profile');
+    Route::put('akun/sandi', [Admin\AccountController::class, 'updatePassword'])->middleware('throttle:6,1')->name('account.password');
+
     // Audit log (Super Admin: semua; Admin Humas: aktivitas sendiri)
     Route::get('audit-log', [Admin\AuditLogController::class, 'index'])->name('audit');
 
