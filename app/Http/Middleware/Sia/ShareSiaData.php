@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware\Sia;
 
+use App\Models\AgendaDay;
 use App\Models\SchoolSetting;
 use Closure;
 use Illuminate\Http\Request;
@@ -29,6 +30,7 @@ class ShareSiaData
                 'role' => $request->user()->role,
                 'is_super_admin' => $request->user()->role === 'super_admin',
             ] : null,
+            'nav' => ['drafts' => $request->user() ? AgendaDay::query()->where('status', 'draft')->count() : 0],
             'flash' => [
                 'success' => session('success'),
                 'error' => session('error'),
