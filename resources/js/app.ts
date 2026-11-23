@@ -15,6 +15,8 @@ void createInertiaApp({
                 return null;
             case name.startsWith('Sia/'):
                 return null; // halaman Sistem Agenda memakai layout sendiri
+            case name === 'auth/Login':
+                return null; // halaman login memakai tampilan sendiri
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):

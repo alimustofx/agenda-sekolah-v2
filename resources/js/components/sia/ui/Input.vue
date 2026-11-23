@@ -1,5 +1,6 @@
 <script setup>
 import { computed, useAttrs, useId } from 'vue'
+import DateTimePicker from './DateTimePicker.vue'
 
 defineOptions({ inheritAttrs: false })
 const props = defineProps({
@@ -16,6 +17,8 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:modelValue'])
 const attrs = useAttrs()
+// Kolom tanggal/jam memakai pemilih buatan sendiri; popup bawaan browser tidak selalu muncul.
+const pickerMode = computed(() => ({ date: 'date', time: 'time', 'datetime-local': 'datetime' })[props.type] ?? null)
 const id = attrs.id || useId()
 const inputAttrs = computed(() => {
     const { class: _c, style: _s, ...rest } = attrs
@@ -26,8 +29,9 @@ const inputAttrs = computed(() => {
 <template>
     <div class="field" :class="[attrs.class, status && `field--${status}`]" :style="attrs.style">
         <label v-if="label" class="field__label" :for="id">{{ label }}<span v-if="required" aria-hidden="true"> *</span></label>
+        <DateTimePicker v-if="pickerMode" :id="id" :model-value="modelValue ?? ''" :mode="pickerMode" :invalid="!!error" @update:model-value="emit('update:modelValue', $event)" />
         <textarea
-            v-if="as === 'textarea'"
+            v-else-if="as === 'textarea'"
             :id="id"
             class="input"
             :class="{ 'input--error': error }"

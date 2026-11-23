@@ -358,3 +358,60 @@
 .sia .cal__num { display: inline-flex; min-width: 24px; height: 24px; align-items: center; justify-content: center; border-radius: var(--sia-radius-sm); font-weight: 600; color: var(--sia-stone-900); }
 .sia .cal__link { display: block; margin-top: 6px; font-weight: 500; line-height: 1.3; }
 @media (max-width: 767px) { .sia .cal__cell { min-height: 64px; padding: 4px; } .sia .cal__link { font-size: 11px; } }
+
+/* ==========================================================================
+   Halaman login
+   ========================================================================== */
+.sia.login { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); }
+.sia .login__brand { background: var(--sia-navy-950); color: #fff; padding: 48px 56px; display: flex; flex-direction: column; border-right: 4px solid var(--sia-cyan-600); }
+.sia .login__brand-top { display: flex; align-items: center; gap: 16px; }
+.sia .login__logo { width: 64px; height: 64px; border-radius: var(--sia-radius-md); background: var(--sia-navy-800); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; overflow: hidden; flex-shrink: 0; }
+.sia .login__logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.sia .login__school { font-size: 22px; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; color: #fff; }
+.sia .login__tagline { font-size: 15px; color: #9fb3c4; margin-top: 2px; }
+.sia .login__board { margin: auto 0; padding: 40px 0; max-width: 560px; }
+.sia .login__kicker { font-size: 15px; font-weight: 700; color: #7fd6e4; }
+.sia .login__date { margin-top: 8px; font-size: 38px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; color: #fff; }
+.sia .login__rows { list-style: none; margin: 28px 0 0; padding: 0; border-top: 2px solid var(--sia-cyan-600); }
+.sia .login__row { display: grid; grid-template-columns: 138px minmax(0, 1fr); gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--sia-navy-800); align-items: baseline; }
+.sia .login__row time { font-size: 17px; font-weight: 700; color: #7fd6e4; font-variant-numeric: tabular-nums; }
+.sia .login__row span { font-size: 19px; font-weight: 600; color: #fff; line-height: 1.3; overflow-wrap: anywhere; }
+.sia .login__more { margin-top: 14px; font-size: 15px; color: #9fb3c4; }
+.sia .login__pitch { margin: auto 0; padding: 48px 0; max-width: 460px; }
+.sia .login__pitch h2 { font-size: 34px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; color: #fff; }
+.sia .login__pitch ul { list-style: none; margin: 28px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.sia .login__pitch li { padding-left: 18px; position: relative; color: #c8d6e2; font-size: 16px; line-height: 1.45; }
+.sia .login__pitch li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 8px; height: 2px; background: var(--sia-cyan-600); }
+.sia .login__foot { font-size: 14px; color: #8ea6bb; }
+.sia .login__form-wrap { display: flex; align-items: center; justify-content: center; padding: 48px 24px; background: var(--sia-stone-50); }
+.sia .login__form { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 18px; }
+.sia .login__form h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+.sia .login__back { display: inline-flex; align-items: center; gap: 6px; color: var(--sia-stone-700); font-weight: 600; }
+@media (max-width: 899px) {
+    .sia.login { grid-template-columns: 1fr; }
+    .sia .login__brand { padding: 28px 24px; border-right: 0; border-bottom: 4px solid var(--sia-cyan-600); }
+    .sia .login__pitch, .sia .login__board, .sia .login__foot { display: none; }
+    .sia .login__form-wrap { align-items: flex-start; padding-top: 32px; }
+}
+
+/* ==========================================================================
+   Pemilih tanggal & jam
+   ========================================================================== */
+.sia .dp-root { width: 100%; }
+.sia .dp-trigger { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; cursor: pointer; }
+.sia .dp-trigger svg { color: var(--sia-stone-500); flex-shrink: 0; }
+.sia .dp-placeholder { color: #8a8d8e; }
+.sia .dp { width: 304px; background: #fff; border: 1px solid var(--sia-stone-200); border-radius: var(--sia-radius-md); box-shadow: 0 8px 24px rgba(16, 36, 58, 0.16); padding: 14px; color: var(--sia-stone-700); }
+.sia .dp__head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+.sia .dp__title { display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--sia-stone-900); }
+.sia .dp__year { border: 1px solid var(--sia-stone-300); border-radius: var(--sia-radius-sm); background: #fff; padding: 2px 4px; font: 600 14px var(--sia-font); color: var(--sia-stone-900); cursor: pointer; }
+.sia .dp__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.sia .dp__dow { font-size: 12px; font-weight: 600; color: var(--sia-stone-500); text-align: center; padding: 4px 0; }
+.sia .dp__day { height: 36px; border: 0; background: none; border-radius: var(--sia-radius-sm); font: 500 14px var(--sia-font); color: var(--sia-stone-900); cursor: pointer; font-variant-numeric: tabular-nums; }
+.sia .dp__day:hover { background: var(--sia-stone-100); }
+.sia .dp__day--today { box-shadow: inset 0 0 0 1px var(--sia-cyan-600); }
+.sia .dp__day--sel, .sia .dp__day--sel:hover { background: var(--sia-navy-950); color: #fff; }
+.sia .dp__time { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--sia-stone-200); color: var(--sia-stone-500); }
+.sia .dp__time--solo { margin-top: 0; padding-top: 0; border-top: 0; }
+.sia .dp__time select { flex: 1; min-height: 36px; padding: 4px 8px; }
+.sia .dp__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }

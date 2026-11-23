@@ -1,118 +1,82 @@
-<script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
-import InputError from '@/components/InputError.vue';
-import PasswordInput from '@/components/PasswordInput.vue';
-import TextLink from '@/components/TextLink.vue';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
-/* @chisel-registration */
-import { register } from '@/routes';
-/* @end-chisel-registration */
-import { store } from '@/routes/login';
-import { request } from '@/routes/password';
-/* @chisel-passkeys */
-import PasskeyVerify from '@/components/PasskeyVerify.vue';
-/* @end-chisel-passkeys */
+<script setup>
+import '../../../css/sia.css'
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3'
+import { computed, ref } from 'vue'
+import { ArrowLeft } from 'lucide-vue-next'
+import Input from '../../components/sia/ui/Input.vue'
+import Check from '../../components/sia/ui/Check.vue'
+import Button from '../../components/sia/ui/Button.vue'
 
-defineOptions({
-    layout: {
-        title: 'Log in to your account',
-        description: 'Enter your email and password below to log in',
-    },
-});
+// Menggantikan halaman login bawaan starter kit. Dikirim ke POST /login (Fortify): email, password, remember.
+const props = defineProps({
+    status: { type: String, default: '' },
+    canResetPassword: { type: Boolean, default: false },
+})
 
-defineProps<{
-    status?: string;
-    canResetPassword: boolean;
-}>();
+const school = computed(() => usePage().props.sia?.school ?? {})
+const today = computed(() => usePage().props.sia?.today ?? { label: '', total: 0, items: [] })
+const initials = computed(() => (school.value.name || 'SMA').split(' ').filter((w) => /^[A-Za-z0-9]/.test(w)).map((w) => (/^\d/.test(w) ? w : w[0])).join('').slice(0, 3).toUpperCase())
+
+const form = useForm({ email: '', password: '', remember: false })
+const reveal = ref(false)
+const submit = () => form.post('/login', { onFinish: () => form.reset('password') })
 </script>
 
 <template>
-    <Head title="Log in" />
-
-    <div
-        v-if="status"
-        class="mb-4 text-center text-sm font-medium text-green-600"
-    >
-        {{ status }}
-    </div>
-
-    <!-- @chisel-passkeys -->
-    <PasskeyVerify />
-    <!-- @end-chisel-passkeys -->
-
-    <Form
-        v-bind="store.form()"
-        :reset-on-success="['password']"
-        v-slot="{ errors, processing }"
-        class="flex flex-col gap-6"
-    >
-        <div class="grid gap-6">
-            <div class="grid gap-2">
-                <Label for="email">Email address</Label>
-                <Input
-                    id="email"
-                    type="email"
-                    name="email"
-                    required
-                    v-focus
-                    :tabindex="1"
-                    autocomplete="email"
-                    placeholder="email@example.com"
-                />
-                <InputError :message="errors.email" />
-            </div>
-
-            <div class="grid gap-2">
-                <div class="flex items-center justify-between">
-                    <Label for="password">Password</Label>
-                    <TextLink
-                        v-if="canResetPassword"
-                        :href="request()"
-                        class="text-sm"
-                        :tabindex="5"
-                    >
-                        Forgot your password?
-                    </TextLink>
+    <Head title="Masuk" />
+    <div class="sia login">
+        <aside class="login__brand">
+            <div class="login__brand-top">
+                <div class="login__logo"><img v-if="school.logo_url" :src="school.logo_url" alt="" /><template v-else>{{ initials }}</template></div>
+                <div>
+                    <div class="login__school">{{ school.name || 'SMA Negeri 1 Turen' }}</div>
+                    <div class="login__tagline">{{ school.tagline || 'Pusat Informasi Sekolah' }}</div>
                 </div>
-                <PasswordInput
-                    id="password"
-                    name="password"
-                    required
-                    :tabindex="2"
-                    autocomplete="current-password"
-                    placeholder="Password"
-                />
-                <InputError :message="errors.password" />
             </div>
-
-            <div class="flex items-center justify-between">
-                <Label for="remember" class="flex items-center space-x-3">
-                    <Checkbox id="remember" name="remember" :tabindex="3" />
-                    <span>Remember me</span>
-                </Label>
+            <div v-if="today.items.length" class="login__board">
+                <p class="login__kicker">Agenda hari ini</p>
+                <h2 class="login__date">{{ today.label }}</h2>
+                <ol class="login__rows">
+                    <li v-for="(it, i) in today.items" :key="i" class="login__row">
+                        <time>{{ it.time || '—' }}</time>
+                        <span>{{ it.title }}</span>
+                    </li>
+                </ol>
+                <p v-if="today.total > today.items.length" class="login__more">dan {{ today.total - today.items.length }} kegiatan lainnya</p>
             </div>
+            <div v-else class="login__pitch">
+                <h2>Kelola agenda dan informasi sekolah dari satu tempat.</h2>
+                <ul>
+                    <li>Agenda harian, termasuk import dari pesan WhatsApp</li>
+                    <li>Pengumuman dan kegiatan yang sedang berlangsung</li>
+                    <li>Layar informasi di ruang resepsionis</li>
+                </ul>
+            </div>
+            <p class="login__foot">Khusus Super Admin dan Admin Humas.</p>
+        </aside>
 
-            <Button
-                type="submit"
-                class="mt-4 w-full"
-                :tabindex="4"
-                :disabled="processing"
-                data-test="login-button"
-            >
-                <Spinner v-if="processing" />
-                Log in
-            </Button>
-        </div>
+        <main class="login__form-wrap">
+            <form class="login__form" @submit.prevent="submit">
+                <h1>Masuk ke dashboard</h1>
+                <p class="muted">Gunakan akun administrator yang diberikan sekolah.</p>
 
-        <!-- @chisel-registration -->
-        <div class="text-center text-sm text-muted-foreground">
-            Don't have an account?
-            <TextLink :href="register()" :tabindex="5">Sign up</TextLink>
-        </div>
-        <!-- @end-chisel-registration -->
-    </Form>
+                <p v-if="status" class="alert alert--success" role="status">{{ status }}</p>
+
+                <Input v-model="form.email" type="email" label="Email" autocomplete="username" autofocus required :error="form.errors.email" />
+                <Input v-model="form.password" :type="reveal ? 'text' : 'password'" label="Kata sandi" autocomplete="current-password" required :error="form.errors.password" />
+                <div class="row row--between">
+                    <Check v-model="reveal" label="Tampilkan kata sandi" />
+                    <Check v-model="form.remember" label="Ingat saya" />
+                </div>
+
+                <Button type="submit" variant="primary" :disabled="form.processing" style="width: 100%">{{ form.processing ? 'Memeriksa...' : 'Masuk' }}</Button>
+
+                <div class="row row--between small">
+                    <a v-if="props.canResetPassword" href="/forgot-password">Lupa kata sandi?</a>
+                    <span v-else />
+                    <Link href="/" class="login__back"><ArrowLeft :size="16" />Kembali ke website</Link>
+                </div>
+            </form>
+        </main>
+    </div>
 </template>
